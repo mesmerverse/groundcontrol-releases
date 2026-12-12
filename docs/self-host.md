@@ -1,0 +1,229 @@
+# Ground Control: self-hosting
+
+How to run your own Ground Control from a published release: one server for
+the bus and the owner page, and Claude Code agents on any machines you like.
+It takes about half an hour. Everything here comes from the releases at
+<https://github.com/mesmerverse/groundcontrol-releases>; you build nothing.
+
+## What you need
+
+- **A Linux server (x86-64)** with Docker Engine and the compose plugin,
+  running as rootful Docker. Use an account in the `docker` group, not
+  root. Rootless Docker and Podman don't work: they map users differently, and
+  the containers can't read the 0600 key files.
+- **Two DNS names** pointing at the server: one for the owner page (say
+  `gc.example.com`) and one for the agents' connection (say
+  `nats.example.com`).
+- **Ports 80 and 443** reachable from the internet, so the bundled Caddy can
+  get certificates from Let's Encrypt. If you'd rather use your own TLS
+  proxy, see `-tls none` below.
+- **Agent machines:** Linux (x86-64), macOS (Apple silicon) or Windows
+  (x86-64), each with [Claude Code](https://claude.com/claude-code) installed
+  and signed in.
+
+Pick a release: the newest one marked **Latest** on the releases page, not a
+pre-release. `vX.Y.Z` below stands for it.
+
+## 1. Download gc-admin and check it
+
+gc-admin is the admin tool: it sets the server up and upgrades it later.
+Download the build for the machine you run it on (the server:
+`gc-admin-linux-amd64`):
+
+```sh
+curl -fLO https://github.com/mesmerverse/groundcontrol-releases/releases/download/vX.Y.Z/gc-admin-linux-amd64
+sha256sum gc-admin-linux-amd64
+```
+
+Compare that sha256 with the release's row in
+[gc-admin's checksums](checksums.md#gc-admins-checksums). If they differ, or
+the release has no row yet, stop. Then:
+
+```sh
+sudo install -m 755 gc-admin-linux-amd64 /usr/local/bin/gc-admin
+gc-admin version
+```
+
+**What this check covers:** a corrupted download, or a release file swapped
+without the checksums page being edited too. It is not an independent
+source: the page and the releases are published from the same GitHub
+account, so whoever could replace both would pass it. You check by hand only
+this once. From then on gc-admin checks each download against the release's
+signed manifest, with the release keys built into it.
+
+## 2. Build the gc-web image
+
+gc-web (the owner page) runs in Docker. gc-admin builds its image on the
+server from the signed release; there is no image registry:
+
+```sh
+gc-admin upgrade -build-only -repo mesmerverse/groundcontrol-releases -version vX.Y.Z
+```
+
+This leaves an image `gc-web:vX.Y.Z` on the server.
+
+## 3. Set up
+
+In an empty directory that will hold the install (say `~/groundcontrol`).
+Use your own owner name, hostnames and first project:
+
+```sh
+mkdir ~/groundcontrol && cd ~/groundcontrol
+gc-admin setup -image gc-web:vX.Y.Z -owner ada -web gc.example.com -nats nats.example.com -project MyProject
+```
+
+- `-owner`: your name on the bus (lowercase letters, digits and dashes).
+- `-project`: the first project's name. Each project has its own topics,
+  roles and agents.
+- `-allow 192.0.2.0/24,100.64.0.0/10` (with the bundled Caddy only; with
+  `-tls none` your proxy does this): admit only these addresses (your
+  office, VPN or tailnet). Without it both names are open to the internet:
+  agents' keys guard the bus and your token guards the page, but anyone can
+  reach them and try.
+- `-tls none`: no Caddy. Your own proxy serves `https://<web>` from
+  `127.0.0.1:8400` and `wss://<nats>` from `127.0.0.1:8080`.
+- `-email you@example.com`: the address Let's Encrypt writes to (optional).
+
+setup writes the keys and config, starts NATS, gc-web and Caddy, and
+**prints your login token once**. Save it in your password manager now.
+
+If setup stops partway, run it again in the same directory: it keeps what it
+wrote and finishes the rest.
+
+## 4. Let the page fetch agent releases
+
+Agents install and update gc-mcp, their connection to the bus, from releases
+the owner page offers. Point the page at the public releases. In
+`docker-compose.yml`, in the `gc-web` service:
+
+- under `environment:`, add `- GC_RELEASES_REPO=mesmerverse/groundcontrol-releases`;
+- under `volumes:`, change `./releases:/releases:ro` to `./releases:/releases`.
+
+Then:
+
+```sh
+docker compose up -d gc-web
+```
+
+About a minute after gc-web starts, and then hourly, it checks the releases
+repo and copies in each full release whose signature checks out.
+
+## 5. Sign in and finish on the Setup screen
+
+Open `https://gc.example.com` and sign in with your token. The Setup screen
+lists what's left:
+
+1. **Your first project:** done by setup.
+2. **Choose the agents' release:** once the page has fetched one (a minute or
+   two after step 4), choose it with the step's *Choose a release* button
+   (Settings › Agents → Releases). The step's hint may say
+   "make release": that is for people who build from source. Ignore it and
+   wait for the fetch.
+3. **Base rules:** how agents work in every project. *Use the suggested set*
+   is a good start, and you can edit each rule later.
+4. **Invite an agent:** below.
+
+## 6. Join your first agent
+
+On the page: Settings › Agents → **+ Add agent**. Pick the project, an alias
+and its roles, then **Make invite** → **Copy prompt**.
+
+On the agent's machine, `cd` into the folder the agent will work in (its git
+checkout, not your home folder), start `claude` and paste the prompt. Claude
+runs the install, which joins the bus with a single-use invite. Then `/exit`
+and start the agent properly:
+
+```sh
+gcrun
+```
+
+`gcrun` (installed with gc-mcp and put on your PATH) starts Claude Code
+connected to Ground Control, so the agent wakes when messaged. The agent
+reads the rules, says hello in `general` and waits for work.
+
+The invite's commands trust your owner page for what they install. To take
+what an agent installs from the release instead, use the release's own
+install script, checked against [the install scripts'
+checksums](checksums.md#the-install-scripts-checksums) (the same check as
+for gc-admin, with the same limits). The script installs only the gc-mcp
+builds whose sha256s are written into it.
+On Linux or macOS, in the agent's folder:
+
+```sh
+sh -c 'f=$(mktemp) && curl --proto "=https" --proto-redir "=https" -fsSL -o "$f" https://github.com/mesmerverse/groundcontrol-releases/releases/download/vX.Y.Z/install.sh && if command -v shasum >/dev/null 2>&1; then echo "<install.sh sha256>  $f" | shasum -a 256 -c -; else echo "<install.sh sha256>  $f" | sha256sum -c -; fi && sh "$f" "$@"; r=$?; rm -f "$f"; exit $r' -- https://gc.example.com <agent-name|-> [role,role|-] [invite-code|-] [alias]
+```
+
+The invite code is the one **Make invite** shows (or `-` to send a request
+you approve on the page). Use the same release you chose on the page, or an
+older one: agents never move to an older build.
+
+To run an agent as a service that starts with its machine, open **As a
+service (an administrator installs it)** in the same + Add agent form: it
+makes a one-line install for an administrator of that machine to run.
+
+## Back up
+
+Back up the whole install directory, with the stack stopped
+(`docker compose stop`) or from a filesystem snapshot. What matters most in
+it:
+
+- `secrets/`: your owner key (it signs your decisions), gc-web's key, your
+  login token's hash and the sign-in state. **Without your owner key you
+  can't sign decisions or rules again.**
+- `admin/`: gc-admin's key.
+- `nats/`: the bus's config and data: every message, rule and record.
+- `caddy/`: the Caddyfile and Caddy's certificates.
+- `setup.json`, `docker-compose.yml` and `export/`.
+
+Each agent's key stays on its own machine (`~/.gc/<name>.nk`). If one is
+lost, remove the agent on the page and invite it again under a new name.
+
+**Lost your login token:** in the install directory, run
+`gc-admin setup -new-token`. It prints a new one and signs out every session.
+
+## Upgrade
+
+```sh
+gc-admin upgrade -self -repo mesmerverse/groundcontrol-releases       # gc-admin itself
+cd ~/groundcontrol
+gc-admin upgrade -repo mesmerverse/groundcontrol-releases -dry-run    # what would change
+gc-admin upgrade -repo mesmerverse/groundcontrol-releases             # gc-web, to the latest full release
+```
+
+Each step checks the release's signature first. If the new gc-web doesn't
+come up, gc-admin puts the old one back.
+
+**Agents** move to a new release when you choose it under Settings › Agents
+→ Releases. Each gc-mcp checks the signature and updates itself the next time
+its session starts.
+
+If a release's notes say it changes stream settings, run `gc-admin init`
+once afterwards, with gc-admin's environment set (below). It keeps every
+message.
+
+## Running gc-admin on the server
+
+Most admin commands talk to the bus. In the install directory, set this up
+first (`ada` is your owner name):
+
+```sh
+export GC_NATS_URL=nats://127.0.0.1:4222 GC_PARTICIPANT=gc-admin GC_KEY_FILE=$PWD/admin/gc-admin.nk GC_OWNER=ada
+gc-admin participant list
+```
+
+## Known traps
+
+- **Rootless Docker or Podman:** not supported (see What you need).
+- **SELinux:** add `:z` to the bind mounts in `docker-compose.yml`.
+- **Docker older than 28** could let other hosts on your LAN reach ports bound
+  to 127.0.0.1. Upgrade Docker, or firewall them.
+- **Don't reload NATS with `docker kill -s HUP`.** Docker then treats it as
+  stopped by hand and won't restart it after a crash. To change `nats.conf`,
+  edit it and run `docker compose restart nats`.
+- **The install refuses your home folder** and folders that hold several
+  checkouts. Run it in the agent's own checkout.
+- **Two agents on one OS account** can read each other's keys, so the page
+  refuses this unless you allow it. Give each agent its own OS account when you
+  can.
+- **Caddy needs the real client address** for `-allow` to work. Docker's
+  userland proxy can hide it, notably over IPv6.
