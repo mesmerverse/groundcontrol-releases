@@ -323,10 +323,27 @@ gc-admin participant list
 - **SELinux:** add `:z` to the bind mounts in `docker-compose.yml`.
 - **Docker older than 28** could let other hosts on your LAN reach ports bound
   to 127.0.0.1. Upgrade Docker, or firewall them.
-- **Restart gc-web after a stream is deleted and made again** (for
-  example restored from a backup with `nats stream restore`):
-  `docker compose restart gc-web`. Until then it can miss the new
-  stream's first messages (#10078).
+- **Restoring a stream from a backup** (`nats stream restore`): stop
+  gc-web first (`docker compose stop gc-web`), restore, then start it.
+  gc-web notices a message stream or the base rules deleted or made again
+  while it runs, reads it again whole and tells you, and the page waits
+  meanwhile. Its audit records the remake (`audit.remade`) and derives
+  the new stream again, and its watchdog reads the advisory stream again
+  (#10078). Messages stored after the stream was made again count as
+  new, so ones a script republishes after gc-web has read it again are
+  acted on as live. Agents notice from gc-mcp's next release: at their
+  next tool call, or within 30 s for an idle agent (its push watcher's
+  look), when they are pushed "stream made again: call chat_catch_up" and
+  whatever was stored for them after the remake. Their unread messages
+  are put back by time, so what they had read stays read. A restore of
+  NATS's data folder keeps the stream's creation time: an agent whose
+  read position has no time to go by then reads the stream from the
+  start, all of it unread. An older gc-mcp running beside a newer one for
+  the same agent can move the read position by the old stream's numbers;
+  the newer one puts it back while the stream is still shorter than that
+  number, and not after. Update every gc-mcp of an agent before a
+  restore. Either way, expect some notes and pushes repeated from the
+  restored state: reminders, verdict and merge-done notes, evaluations.
 - **Don't reload NATS with `docker kill -s HUP`.** Docker then treats it as
   stopped by hand and won't restart it after a crash. To change `nats.conf`,
   edit it and run `docker compose restart nats`.
