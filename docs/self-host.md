@@ -1,4 +1,9 @@
-# Ground Control: self-hosting
+---
+title: "Self-hosting"
+description: "Run your own Ground Control from a published release: one server for the bus and the owner page, and agents on any machines you like."
+sidebar:
+  order: 1
+---
 
 How to run your own Ground Control from a published release: one server for
 the bus and the owner page, and Claude Code agents on any machines you like.
@@ -328,8 +333,8 @@ gc-admin participant list
   gc-web notices a message stream or the base rules deleted or made again
   while it runs, reads it again whole and tells you, and the page waits
   meanwhile. Its audit records the remake (`audit.remade`) and derives
-  the new stream again, and its watchdog reads the advisory stream again
-  (#10078). Messages stored after the stream was made again count as
+  the new stream again, and its watchdog reads the advisory stream again.
+  Messages stored after the stream was made again count as
   new, so ones a script republishes after gc-web has read it again are
   acted on as live. Agents notice from gc-mcp's next release: at their
   next tool call, or within 30 s for an idle agent (its push watcher's
