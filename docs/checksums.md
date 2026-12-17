@@ -1,48 +1,19 @@
-# Ground Control: checksums
+---
+title: "Checksums"
+description: "The sha256s that first downloads of gc-admin, the install scripts and the service installers are checked against."
+sidebar:
+  order: 10
+---
 
-The sha256s that the [self-host guide](self-host.md) checks first downloads
-against, committed and reviewed with the source. They catch a corrupted
-download, or a release file swapped without this page being edited too.
-They are not an independent source: this page and the releases come from
-the same GitHub account. A release with no row yet: wait for its row.
-
-## gc-admin's checksums
-
-The sha256 of each release's gc-admin builds, as its signed manifest lists them.
-
-| Release | gc-admin-linux-amd64 sha256 | gc-admin-darwin-arm64 sha256 |
-|---|---|---|
-| v0.8.11 | `c7e5d065e6d4c11c2554d0ae9e8ff724135b913e1d27fc1453f72a81e84068be` | `8d422e0304f3415b319f332c8ba605934b4505a94c7b7169b84e7f2f8987758d` |
-| v0.8.12 | `98b349e0f129b542bce570d2517d38f9a94c72c9c0eb5d8b097228279358a014` | `80394b605fb9b1ee1f9bce84a6e2e3fdd061301df4f044de99a1ab6d0c79c7b4` |
-| v0.8.13 | `a9efc82eba80d7707374b91398f5d6732d6a6373af92eed4b7409254da91462f` | `2a0fb156fd7bc9b2ccdc72f6381aac153f9950a2e3a9f717d45e78f05ccc02a2` |
-| v0.8.14 | `2565c99c73bb13ed9b1e70cb6f05e526c12a9f65e825d741899f0ab7f638b7cb` | `0871fafe2699fbf30c1174188f4392a58297fc1c9d371f2e77cf23dfdcf6b4f1` |
-| v0.8.15 | `d560c4040d6b26b1218e23398011213cf7b7e548bcdd7bddd9471ba466e09a26` | `ee2a77a09faa94ae1a66ca4116e6a4183905abfaa09cb6c0f812e27f787137e9` |
-
-## The install scripts' checksums
-
-The sha256 of each release's install.sh and install.ps1, as its signed manifest makes them.
-
-| Release | install.sh sha256 | install.ps1 sha256 |
-|---|---|---|
-| v0.8.0 | `3d5047881cb83daff537fecaab23a0bef4d3faa36723ef08921980837f437f68` | `c5e6e2d00661eb7f3c6617f1a725aaf2564e980a34560b1f2aedeefe3a8fdb63` |
-| v0.8.1 | `b463bc3d05342ca22d8569b6159ccc7b63f1b7fa958c64d3847d420c5dea0ea8` | `3974b9e6d7ec45373a11d5e5bc4c41bee37565491f380259851a5881b55405d4` |
-| v0.8.2 | `21bcb481c24a8c7dd92af3081f278b33847da7a6d2fe97d5fc3b932d44abe6a8` | `3c89ea225290bbe38b488466951d9d4b7e98d5a415a86bf55e8fd4170d3f85ea` |
-| v0.8.3 | `a1b152408db26ba0cbbcb856545692b1575e0727e7971a22d0c064b5f1ec3ded` | `eeccced6bb99764388ebf8df9f530bd479f608fd5d21adc80ebacdfbb1cac468` |
-| v0.8.4 | `c35f18e90d8583dc43f59daf7a74316fedfc4b1c0bc01d1d0b1173de6533fcb9` | `12b0ad2ead68956c044f61ba4284793d4ceee8203378ac10d6a1c5af57fc68aa` |
-| v0.8.5 | `a19a98c8775499f6babcc2b928aa475305b8b66a475ba18e78515d3d4b9337d5` | `0d79662db023344d9fc99f079d4da681c2d388a1f9ae23db3dedbbb798f6bf90` |
-| v0.8.6 | `6859080900ab054f393f62aa89e8de94338611791804460ee582747d8161612b` | `411f560b5dea7f179668c233ea412e1f830b5c6159ffb9130eb690373585e9a8` |
-| v0.8.8 | `444675fdcd74c7e52f260b5fb86be1b971003e1218201c44d4b8255568920d65` | `fff0e65caca01df935822604a9b439d8417a098f7bfbb97d91e33df6931e0538` |
-| v0.8.9 | `da5118130a5ab9a8e48cbb5303d1f83dc822515d038c56eff31e89b8980a0e80` | `31eee7fb6757f878991a3f05c056279a6751faee5321f4be88cee26bb118e755` |
-| v0.8.10 | `3d573ac6dda6226a2e872897e8fbff8ca0b7a5931b15f8932cd8c4a5d1f03de7` | `26346069ff3ec8b6bba67da1bf0850eae39bc7d5f9069f18c2fe7dd58a5de77d` |
-| v0.8.11 | `242e6d8cac9652d895e0b9a1867e6d73a279ac1e20e59e91a826d2bbee3f9f6e` | `2df805898891ea1ed539ff5b031c29267e6378bc0df24c97a6330440d6eb8f9c` |
-| v0.8.12 | `33b3b9cfdeaa6b0debd48546b51a608b90829c3fbd68eefecccfcdac2e7dfe82` | `7eb8bd0e9acd1b64bfadaf343f236a79018526f1b96326e3a724a3602594cfcd` |
-| v0.8.13 | `91d7ef5110068109c926607b7d42e0e56f8148fb0f6fed6a0a09270e357a6f34` | `668fdabb8ddb828b7d3866f55058b9347923bc2211fcff23ea17808adb0a95d8` |
-| v0.8.14 | `938c26c86e5cb508a8abff76217d7a70d6a6c2b0c656d08a761eab6143b3e73f` | `897d67b550e04c40363f23a1106c5badeb689b3312de7fd2c59233a94fac7295` |
-| v0.8.15 | `d5e48fbdd26f62e8d72bfbaaed0825a10dd74fc66ef09d81da2c96dbc9d8e385` | `9b7e3ce7b8a5cf701d4a1d5474e0fd644cc2e00c434608596568faa56f4c77c7` |
+The sha256s that the [self-host guide](self-host.md) and the owner page check
+first downloads against, committed and reviewed with the source. They catch a
+corrupted download, or a release file swapped without this page being edited
+too. They are not an independent source: this page and the releases come
+from the same GitHub account. A release with no row yet: wait for its row.
 
 ## The service installer's checksums
 
-The sha256 of each release's install-service.sh and install-service.ps1, and the release key that signed it.
+The sha256 of each release's `install-service.sh` and `install-service.ps1`, and the release key that signed it.
 
 | Release | install-service.sh sha256 | install-service.ps1 sha256 | Release key |
 |---|---|---|---|
@@ -61,3 +32,40 @@ The sha256 of each release's install-service.sh and install-service.ps1, and the
 | v0.8.13 | `ed6f0de2d7fed913ff14527428166798ddb4a48a0123d734a4c64345bf2c1a47` | `a6028ff485985bed04ec02a1bd2f5f7c09b54400587b1fae5d3e340e860f5b2b` | `ADWB2A3KN3T3K2XTYADEXHVVG2E6HLAFQJAOVYCMAFK2LVGS6BJMWOOR` |
 | v0.8.14 | `1b2f20c3553e97112d074ccbfb0d56b5fc0e451c2a74c7b6dec616de3d4c9105` | `3f20ca055ab8a3fcc60e9c49530eb43826d059767eac7583876797f28e97abfe` | `ADWB2A3KN3T3K2XTYADEXHVVG2E6HLAFQJAOVYCMAFK2LVGS6BJMWOOR` |
 | v0.8.15 | `74cee27b4fd4d08651789d6025a74e157ba6c668ed5652596fb126d5907d7d2b` | `349f7586d526050aa9f480418efacfec845e2f6992bf400ccaf1b078e5dd2024` | `ADWB2A3KN3T3K2XTYADEXHVVG2E6HLAFQJAOVYCMAFK2LVGS6BJMWOOR` |
+| v0.8.16 | `42630ac7cc9a3f765b7a74a13bf3e696f3f0e4eadf51814c905b921209cc6dda` | `99aa7a20a2ddff4d2bfd23c8db589bbcd7fe5ecf43e10f1ad15a5454811d816d` | `ADWB2A3KN3T3K2XTYADEXHVVG2E6HLAFQJAOVYCMAFK2LVGS6BJMWOOR` |
+
+## The install scripts' checksums
+
+The sha256 of each release's `install.sh` and `install.ps1`, as its signed manifest makes them.
+
+| Release | install.sh sha256 | install.ps1 sha256 |
+|---|---|---|
+| v0.8.0 | `3d5047881cb83daff537fecaab23a0bef4d3faa36723ef08921980837f437f68` | `c5e6e2d00661eb7f3c6617f1a725aaf2564e980a34560b1f2aedeefe3a8fdb63` |
+| v0.8.1 | `b463bc3d05342ca22d8569b6159ccc7b63f1b7fa958c64d3847d420c5dea0ea8` | `3974b9e6d7ec45373a11d5e5bc4c41bee37565491f380259851a5881b55405d4` |
+| v0.8.2 | `21bcb481c24a8c7dd92af3081f278b33847da7a6d2fe97d5fc3b932d44abe6a8` | `3c89ea225290bbe38b488466951d9d4b7e98d5a415a86bf55e8fd4170d3f85ea` |
+| v0.8.3 | `a1b152408db26ba0cbbcb856545692b1575e0727e7971a22d0c064b5f1ec3ded` | `eeccced6bb99764388ebf8df9f530bd479f608fd5d21adc80ebacdfbb1cac468` |
+| v0.8.4 | `c35f18e90d8583dc43f59daf7a74316fedfc4b1c0bc01d1d0b1173de6533fcb9` | `12b0ad2ead68956c044f61ba4284793d4ceee8203378ac10d6a1c5af57fc68aa` |
+| v0.8.5 | `a19a98c8775499f6babcc2b928aa475305b8b66a475ba18e78515d3d4b9337d5` | `0d79662db023344d9fc99f079d4da681c2d388a1f9ae23db3dedbbb798f6bf90` |
+| v0.8.6 | `6859080900ab054f393f62aa89e8de94338611791804460ee582747d8161612b` | `411f560b5dea7f179668c233ea412e1f830b5c6159ffb9130eb690373585e9a8` |
+| v0.8.8 | `444675fdcd74c7e52f260b5fb86be1b971003e1218201c44d4b8255568920d65` | `fff0e65caca01df935822604a9b439d8417a098f7bfbb97d91e33df6931e0538` |
+| v0.8.9 | `da5118130a5ab9a8e48cbb5303d1f83dc822515d038c56eff31e89b8980a0e80` | `31eee7fb6757f878991a3f05c056279a6751faee5321f4be88cee26bb118e755` |
+| v0.8.10 | `3d573ac6dda6226a2e872897e8fbff8ca0b7a5931b15f8932cd8c4a5d1f03de7` | `26346069ff3ec8b6bba67da1bf0850eae39bc7d5f9069f18c2fe7dd58a5de77d` |
+| v0.8.11 | `242e6d8cac9652d895e0b9a1867e6d73a279ac1e20e59e91a826d2bbee3f9f6e` | `2df805898891ea1ed539ff5b031c29267e6378bc0df24c97a6330440d6eb8f9c` |
+| v0.8.12 | `33b3b9cfdeaa6b0debd48546b51a608b90829c3fbd68eefecccfcdac2e7dfe82` | `7eb8bd0e9acd1b64bfadaf343f236a79018526f1b96326e3a724a3602594cfcd` |
+| v0.8.13 | `91d7ef5110068109c926607b7d42e0e56f8148fb0f6fed6a0a09270e357a6f34` | `668fdabb8ddb828b7d3866f55058b9347923bc2211fcff23ea17808adb0a95d8` |
+| v0.8.14 | `938c26c86e5cb508a8abff76217d7a70d6a6c2b0c656d08a761eab6143b3e73f` | `897d67b550e04c40363f23a1106c5badeb689b3312de7fd2c59233a94fac7295` |
+| v0.8.15 | `d5e48fbdd26f62e8d72bfbaaed0825a10dd74fc66ef09d81da2c96dbc9d8e385` | `9b7e3ce7b8a5cf701d4a1d5474e0fd644cc2e00c434608596568faa56f4c77c7` |
+| v0.8.16 | `bda4ff47d8b4d1bb6307071e69588b5b3b7084706b1e6b6947faf1f3ac5ceef9` | `e3f1cfc4d098763e6cc09c2bf543c29977ff4951069929c6686fefe2a738d070` |
+
+## gc-admin's checksums
+
+The sha256 of each release's gc-admin builds, as its signed manifest lists them.
+
+| Release | gc-admin-linux-amd64 sha256 | gc-admin-darwin-arm64 sha256 |
+|---|---|---|
+| v0.8.11 | `c7e5d065e6d4c11c2554d0ae9e8ff724135b913e1d27fc1453f72a81e84068be` | `8d422e0304f3415b319f332c8ba605934b4505a94c7b7169b84e7f2f8987758d` |
+| v0.8.12 | `98b349e0f129b542bce570d2517d38f9a94c72c9c0eb5d8b097228279358a014` | `80394b605fb9b1ee1f9bce84a6e2e3fdd061301df4f044de99a1ab6d0c79c7b4` |
+| v0.8.13 | `a9efc82eba80d7707374b91398f5d6732d6a6373af92eed4b7409254da91462f` | `2a0fb156fd7bc9b2ccdc72f6381aac153f9950a2e3a9f717d45e78f05ccc02a2` |
+| v0.8.14 | `2565c99c73bb13ed9b1e70cb6f05e526c12a9f65e825d741899f0ab7f638b7cb` | `0871fafe2699fbf30c1174188f4392a58297fc1c9d371f2e77cf23dfdcf6b4f1` |
+| v0.8.15 | `d560c4040d6b26b1218e23398011213cf7b7e548bcdd7bddd9471ba466e09a26` | `ee2a77a09faa94ae1a66ca4116e6a4183905abfaa09cb6c0f812e27f787137e9` |
+| v0.8.16 | `1aefa88a527b66113fbf87a84c4ed74daf44443655680f0ec6161579a5f3c331` | `7f537725a0950cd82f97c7a04287d568920757d6fb648da9387f9acc42789ed1` |
