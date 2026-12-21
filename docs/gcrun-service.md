@@ -147,6 +147,19 @@ administrator at its machine said yes; now it reaches it when the owner
 chooses it. So the owner page's server and the release key together can
 run new code as every service agent's account, never as root.
 
+**A host shell's consent (none is offered yet).** Root's shell consent,
+`/etc/gcrun/<account>/<agent>.shell`, lets the owner page open a shell on
+the machine as the account (docs/design/host-shell.md). The account prints
+it with `gcrun service shell-consent-file` (`-until`, 90 days ahead unless
+given, a day meaning its end, at most a year; `-opens-per-day`, 3 unless
+given, at most 10). It is bound to the agent's consent as installed now,
+so it is printed after that. An administrator copies it into a folder of
+root's alone and runs the installer's line again with `--name <agent>
+--shell-consent <that copy>`. Root-install checks it, shows each value,
+asks, stamps when and by whom, and installs it beside the consent. It is
+refused with `--yes`, with an invite, and on a run that writes the consent
+anew. `gcrun service uninstall` prints the line that removes it.
+
 **The account's `gcrun` follows the service's release.** As its last step,
 the installer points the account's own `gcrun` at root's launcher:
 `~/.local/bin/gcrun` becomes a link to root's `gcrun-launch` on Linux and
