@@ -125,7 +125,11 @@ unless a person on the agent's machine allowed it:
   running session, and its typing, within a second (whether Claude Code
   is busy or idle); it stays off for that session, even if the consent
   is given again at once. `gc-mcp console deny-typing` does the same for
-  the typing alone. Touching a consent file withdraws nothing: a consent
+  the typing alone. `gc-mcp console deny-shell` refuses a host shell here
+  (none is offered yet: docs/design/host-shell.md), with a `.noshell` mark
+  beside the console's and typing's consents; `allow-shell`, at a
+  terminal, lifts it. The mark is advisory: the account can remove it, and
+  root's shell consent is the bound. Touching a consent file withdraws nothing: a consent
   is the file and what it says, and each one says something of its own.
   Copying another file over it (`cp`, `rsync`) makes another file, and
   withdraws it.
@@ -209,6 +213,25 @@ console view:
 What the owner types acts as keys typed at that terminal do: it answers
 prompts, can approve tool use, and can run commands. (gcrun's own Ctrl+Z
 suspend is not reachable from the page: there would be nobody to type `fg`.)
+
+**Typing is a shell.** Claude Code's bash mode runs a line typed as
+`!<command>` at once, as the agent's account, with no permission prompt,
+in any permission mode tried (Claude Code 2.1.332 in its default mode).
+So the typing consent is, in effect, a consent to run shell
+commands on that machine; Claude Code's own checks do not stand between
+the typist and the account. Codex has a `!` too: its source runs it with
+no sandbox and no approval, as "the explicit full-access escape hatch"
+(`codex-rs/core/src/tasks/user_shell.rs` on Codex's main branch, December
+2026; not tried here). OpenCode has a `!` shell mode; its documentation
+doesn't say whether its permissions apply (not checked). Either way a
+typist can answer the program's own approval prompts. Against a
+compromised gc-web or a stolen owner token, typing needs the
+owner-signed grant, the machine's typing consent and the yes at each
+gcrun start (on a service, root's `-type` consent in its place, for
+Claude Code and Codex: a service gives OpenCode no view or typing;
+gcrun-service.md), not the agent's permission settings. And what a typed
+command does as the account (a crontab entry, a key, a changed file)
+can outlast the grant and its time limit.
 
 How it is protected, beyond the console view's protections:
 
