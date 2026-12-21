@@ -49,7 +49,7 @@ project. Its row and the button's dot show what
 waits there. Opened (`?p=mgmt`), the page keeps only the Inbox and
 Settings:
 - *For you*: gc-web's notices waiting for you, each labelled *Management*
-  with **Open** and **Resolve**; the notices Management couldn't take
+  with its kind's actions and **Acknowledge** (see below); the notices Management couldn't take
   (*Show all* lists them, with when each was raised and its project), until
   Ground Control posts them there; then its four topics, `alarms`,
   `health`, `releases` and `reports` (the weekly digest, when it is on in
@@ -68,6 +68,39 @@ Settings:
   Management at that place. A project keeps its own settings on its Team
   tab: roles, topics, rules, members, repos and review policy. Settings'
   calls about the team act on the first project, as before.
+
+**What a Management notice offers.** Each notice gc-web raises has a kind,
+and its card shows that kind's actions, then **Acknowledge** (a change
+that may be lost has **I've checked it** instead); a kind with
+nothing to do from the page has Acknowledge alone (the remedy, if any, is a
+terminal step its text names). The title opens the thread. A notice leaves
+*For you* when you acknowledge it, once an action that settles it succeeds
+(telling the agent to take its next task, its host restarting it; a
+restart only asked of the agent leaves it), or when gc-web
+sees its condition clear by itself and says so in the thread. Opening a
+place (Storage, a console, a task) leaves it listed. An action about an
+agent or a task checks it again first: one gone is refused, and so is an
+agent no longer a member of the project the notice is about, or that now
+works in another project. Actions that change something are signed by you, as
+the same actions elsewhere on the page. A notice from before this, or
+anything in Management gc-web didn't post, has Acknowledge alone.
+
+| Notice | Actions | Clears by itself |
+|---|---|---|
+| An agent idle while approved tasks wait for it | **Tell it to take its next task** (a post in its project mentioning it), **Open its console**, **Restart it** (its host restarts it, or it is asked to) | when it is no longer idle: it took a task, or none waits for it |
+| An agent's session stopped with a task in doing and no checkpoint | **Restart it**, **Open its console**, **Open the task** (to reassign it) | when the task leaves doing |
+| An agent's sign-in runs out, or it is signed out | **Sign it in** (the console's sign-in, where its host takes it), **Open its console** | no |
+| An agent sending far more than usual, or opening many connections | **Open its settings** (suspend it, or remove its access) | no |
+| An agent gc-web suspended | **Open its settings** (restore it) | no |
+| An agent gc-web could not suspend, or suspended but still connected | **Open its settings** (remove its access) | no |
+| A stream filling, growing fast, or full | **Open Storage** | no |
+| Consumers named like slots before the narrowing | **Open consumer slots** | no |
+| A repository named by more than one project | **Open repositories** | no |
+| About owners: an invite, an owner added, removed or leaving | **Open owners** | no |
+| A release fetched and checked | **Open releases** | no |
+| The audit's retention setting missing or refused | **Open audit settings** | no |
+| An admin's change that may be lost (gc-web never saw it) | **I've checked it** in place of Acknowledge, with the reminder that acknowledging doesn't restore the change: check the key with gc-admin and make the change again if it isn't there | when the key holds the change announced (until a gc-web restart: then it waits for you) |
+| Anything else: changes gc-web undid, consumers and messages it deleted, the audit chain and its stream's protection, auth.conf and NATS's limits, gc-web's memory and disk, a release chosen | Acknowledge alone | no (some post a second notice when it is back) |
 
 **Old system notices.** Before Management, gc-web posted every notice
 (idle and offline agents, guard alarms, releases) in the first project's
@@ -369,6 +402,10 @@ least font (7 px) are about 670 px wide, so it scrolls sideways, following
 the cursor. An older gcrun keeps its own
 headless size (120x40), or the last size an older page asked for, until it
 updates.
+A host shell's terminal is the one sized by its viewer: its console page
+asks for the columns and rows that fit its window at the normal font, once
+the shell's view is up and again after the window is resized; gc-web signs
+that size with the owner key for that view alone.
 
 **Retiring a topic**: Team › Topics, a topic's ⋯ → *Retire…*. The
 confirm names its open threads and tasks not done. Once retired, the topic
