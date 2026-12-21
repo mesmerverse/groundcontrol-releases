@@ -568,13 +568,55 @@ meanwhile is never overwritten, and it tells the owners. With the accounts
 form, only someone holding an admin's or a service's key can make such a
 write.
 
+**A flood of writes.** Undos wait in a queue of 1,024 places, of which one
+record takes at most four. A record's further undos wait in its own list,
+in the order they came, and the worker takes turns between the queue and
+those lists, so a record written without pause holds the others up behind
+at most about twice as many undos, not until it stops. The lists hold
+about 8,192 writes and 16 MB in all; past the bytes, older writes keep
+only their value's hash, and the value is read back from the record's
+history when it is judged. Past either limit, gc-web drops writes from
+them, first those that match neither an announcement it has read nor one
+of its own writes. With the queue full, it also drops the write of a
+record written only once when 256 or more such records already wait. It
+lists each record it dropped a write from again, to decide its newest
+value. The owners are told when that starts ("Ground Control's list of
+changes to undo is full") and again, with counts and up to ten of the
+records, once nothing has been dropped for five minutes and the lists are
+empty ("clear again"; never two of these alarms within ten minutes). With
+the accounts form, only an admin's or a service's key can make such a
+flood, as for any write here.
+
+**A flood of intents.** gc-web checks at most 200 intents' signatures a
+second. Those past it wait in a queue, checked in the order they came:
+new ones go behind them, so a flood written after an admin's intent never
+delays it. Each message is checked once. Whatever waits, an undo, a
+history check or a spilled batch first checks the intents for the keys it
+judges, each change its own, going further when none of those verifies,
+at most 64 checks a read, shared by every change it judges. So forged
+copies of an admin's intent, stored after it and before the write, crowd
+the real one out once they are about 64, fewer when the read judges
+several changes: the write may then be undone, and the owner is told.
+The queue holds 20,000 intents and 16 MB, which is 100 s of checks,
+inside an intent's two minutes. Past
+that, the intents are listed again once it empties, and one that came
+meanwhile can be refused as too old before it is checked: the owners are
+told, at most once an hour while it lasts ("Too many intents to check"). Only an
+admin's or a service's key can write intents.
+
 **An admin's change that may be lost.** A bucket's watch can skip
 messages: a flood past a bucket's history, a watch that restarted and
 replayed only each key's last value, or a stream made again. gc-web notes
 each stretch it skipped. When an admin's intent expires unmatched after
 such a stretch, the owners are told: "An admin's change to *key* in
 *bucket* may be lost", with the advice to make it again if it isn't
-there. gc-admin itself reads each key it wrote again about two seconds
+there. These alarms have a budget of their own; one past it isn't
+dropped: each is listed, with its key and the admin, in one summary a
+minute at most ("N more admin changes may be lost"). Under a flood that
+holds back gc-web's undo queue, an admin's write judged before gc-web
+read its announcement waits there for it for up to four minutes; past
+that it is undone, and the owners are told: "An admin's change to *key*
+in *bucket* will be undone". gc-admin itself reads each key it wrote again about two seconds
 later (the newest 20, within 10 seconds in all) and warns if the newest
 revision isn't its own.
 
@@ -593,9 +635,24 @@ can be accepted again by a restart within its two minutes.
   except an owner's, admin's or service's kind on a name not allowed one,
   and a certificate planted on a fixed name.
 - **The moment before an undo:** milliseconds as a rule; up to a few
-  seconds while an admin's announcement for that key is being saved; about
-  10 seconds when a flood fills the queue of undos; and until the next full
-  comparison for a rollup across a bucket.
+  seconds while an admin's announcement for that key is being saved; under
+  a flood, as long as the record's undos take to come round (seconds to
+  minutes in Ground Control's tests: how many undos come first is bounded,
+  how long they take is not), or, for a write dropped, until a listing
+  decides the record; while a listing is ahead of the watch and an admin's
+  announcement for that record is still open, until the watch catches up,
+  at most the announcement's life (two minutes after gc-web reads it, up
+  to four while a write of the announced value waits in the queue of
+  undos, up to about four across a restart without `GC_AUDIT_DIR`, and
+  about six across such a restart while the change is queued); and until the
+  next full comparison for a rollup across a bucket.
+- **An admin's change undone while it waits in the queue of undos:** when
+  gc-web's watch is behind and its undo queue lags, an agent's delete of
+  the record, or, after two minutes, an agent's write of a value an admin
+  announced earlier for it or any agent write while another admin change
+  of the record is still on its way to gc-web, can be undone over an
+  admin's newer change still waiting in the queue, which then stays
+  undone. The delete case and the last can go untold.
 - **A write back to an earlier legitimate value** (one an admin or gc-web
   wrote, or tried to write) can stand in rare orders: around a watch that
   ended or an intent read late, an admin's write made while gc-web was
@@ -608,10 +665,30 @@ can be accepted again by a restart within its two minutes.
 - **An admin's change lost without an alarm** in rare orders: two admins'
   changes both hidden in the same skipped stretch, gc-web learning its
   own write's outcome late, or a flood of registry writes (only an admin's
-  or service's key can make one) that overflows the queue of undos.
+  or service's key can make one) heavier than the watch can follow, where
+  the watch ends while a listing holds a record back for an admin's change
+  still behind it, and the flood's write to that record then stands. And
+  in a bucket keeping one message a record: an admin's delete followed at
+  once by another write, both replaced by gc-web's own delete before the
+  watch shows them, leaves the admin's announcement open, and a later
+  unannounced delete of the record passes as the admin's.
+- **A flood past the lists' limits**, or of 256 or more records written
+  once while the queue is full, can lose an admin's change whose
+  announcement gc-web hadn't read when its write was dropped, or one set
+  aside past 16 MB whose value had left the record's last 10 by the time
+  it was matched: the record's newest value is decided, not each write.
+  The owners are told that the list was full and, once it is clear, how
+  many writes were dropped on how many records, naming up to ten of them;
+  not which change was lost.
+  After a stream is made again, its old writes dropped this way aren't
+  listed one by one: the new stream's replay judges every record again.
 - **Everything else fails closed:** a legitimate write is undone, and the
   owners are told. A clock that steps back between an intent and its write
   is one such case: the alarm asks the admin to make the change again.
+  gc-web's own delete of a record is another, in a rare order: an admin's
+  delete of it landing between gc-web's save and its next delete. So is
+  an admin's delete announced long before it lands, with gc-web's own
+  deletes and saves of the record in between: it is undone.
 - A copy of `GC_AUDIT_DIR` restored from during a run isn't told apart from
   the live one, and two gc-webs sharing one aren't detected. The counter
   beside the intents file is kept in the registry, unsigned: an admin's or
@@ -726,6 +803,15 @@ that host, and the host ends the connections it no longer allows:
 - **With the console view's consent:** the screen (snapshots and output),
   its size and the run's state (`running`/`blocked`). With typing's consent
   too, the owner's keys, under the owner's signed grant (typing.go).
+  **Typing is a shell:** Claude Code's `!<command>` (bash mode), and
+  Codex's `!`, run at once as the agent's account, with no permission
+  prompt, and a typist can answer any program's approval prompts
+  (agent-console.md, "Typing is a shell", says what was checked). Against
+  a compromised gc-web or a stolen owner token, typing needs the
+  owner-signed grant, the machine's typing consent and the yes at gcrun's
+  start (on a service, root's `-type` consent), not the agent's permission
+  settings; and what a typed command does as the account can outlast the
+  grant.
 - **How long, by the owner's console settings:** a record
   the owner signs (Settings › Console; the owner token again) in gc-web's
   releases bucket, which every participant reads and only gc-web and
