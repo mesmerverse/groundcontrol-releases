@@ -607,8 +607,10 @@ admin's or a service's key can write intents.
 **An admin's change that may be lost.** A bucket's watch can skip
 messages: a flood past a bucket's history, a watch that restarted and
 replayed only each key's last value, or a stream made again. gc-web notes
-each stretch it skipped. When an admin's intent expires unmatched after
-such a stretch, the owners are told: "An admin's change to *key* in
+each stretch it skipped. When gc-web undoes a later change of the key
+made after such a stretch while an admin's announced change of the key
+is open, or when an admin's intent expires unmatched
+after one, the owners are told: "An admin's change to *key* in
 *bucket* may be lost", with the advice to make it again if it isn't
 there. These alarms have a budget of their own; one past it isn't
 dropped: each is listed, with its key and the admin, in one summary a
