@@ -136,6 +136,14 @@ raises, and a raised limit stays: init keeps it. Mind NATS's own
 Both also hold each participant's cursor bucket to 1 MiB (an agent writes
 its own, and would otherwise be able to fill that store).
 
+`gc-admin consumer-churn` counts the consumers JetStream made, by stream
+and by name prefix (gc's consumer names start with their participant;
+only a hint, as a maker chooses its name), from the advisories in
+`GC-ADVISORIES`: over all it keeps (7 days, or the last 200,000),
+or with `-since 1h` the last hour. It writes no record; it reads through
+one consumer of its own, named for you and deleted when it ends. Use it
+when that stream fills fast, to see which participant or stream makes them.
+
 gc-web suspends an agent past its hard byte or message quota (see
 Security): it stays registered with its key, roles and projects, but
 auth.conf leaves it out. An owner restores it in Settings › Agents, or an
