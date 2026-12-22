@@ -23,6 +23,9 @@ machine (root's updater).
    code. The line is offered only when the stable release is v0.8.0 or
    later and one gc-web took from GitHub with its installers (v0.7.0's
    service installers are placeholders that install nothing).
+   **Host shell** (Linux only) adds the host shell's consent to the same
+   line (`--shell`): it ticks view and type for you, gives the Linux line
+   alone, and is refused with a Windows folder.
 2. **On the agent's machine, as an administrator:** run the line, in a
    terminal (`sudo` is in it) or, on Windows, an administrator PowerShell.
    It downloads that release's `install-service` script from
@@ -37,12 +40,60 @@ machine (root's updater).
    The line carries no `--name`: the invite names the agent, and the
    scripts take a `--name` as an agent that has joined already (a rerun),
    which they don't ask a code for.
-4. **When it shows what it agrees to,** read it and type `yes`.
+4. **When it shows what it agrees to,** read it and type `yes`. With view
+   ticked, this also turns on the account's own console view consent
+   (`gc-mcp console allow`), and with type its typing consent (`gc-mcp
+   console allow-typing`), run as the account once the service is in
+   place; the prompt says so (not with `--yes`: then it says the
+   commands for the account to run). With the host shell, a second prompt shows
+   the shell's terms (until 90 days ahead and 3 opens a day, unless the
+   line adds `--shell-until` or `--shell-opens-per-day`) and asks for its
+   own `yes`.
 5. **On Windows, the account's own part:** the installer then shows two
    lines for the agent's account to run itself, signed in as that account,
    in a PowerShell that is **not** elevated ("The account's part, 1 of 2",
    then "2 of 2"), and waits for each. Run them as it says. On Linux and
    macOS root does the account's part itself.
+
+**Before it changes anything of the agent's (Linux and macOS).** Once
+root's updater and launcher are in place (the release verified), the
+installer runs a check as the account (`gc-mcp service probe`, through
+that launcher, never root reading the account's home): Claude Code must be on the PATH the
+service will use, and its first run (the theme, the login) done; the
+folder, if it holds an agent already, must hold the agent named by
+`--name` (when given), set up for this owner page. If not, it stops before any prompt, before the invite is used and
+before anything of the agent's is written, and says the commands to run as the account,
+then to run the line again. On a fresh account that is one stop:
+
+```sh
+sudo -u <account> -i sh -c 'curl -fsSL https://claude.ai/install.sh | bash'
+```
+
+then log in as the account in a session of its own (ssh, or the machine's
+own login), run `claude`, pick the theme, log in, and `/exit`. The
+installer doesn't run these itself: running the account's program from
+root's terminal would hand that terminal to it, and `sudo -u <account> -i
+claude` from yours would hand yours. First run done means
+`hasCompletedOnboarding` is `true` in the account's `~/.claude.json` (a
+missing file, or one without it, counts as not done). For a Codex agent installed by name,
+the check is that `codex` is on the PATH. It also warns (never refuses)
+when the clock isn't synchronised or `kernel.yama.ptrace_scope` is 0.
+
+**Running the line again.** The same line works on a half-done host:
+press Enter at the invite prompt when the agent has joined already (the
+installer takes the agent in the folder, and its prompt names the
+folder's project). The same code typed again works while the owner page
+still has the agent (join takes it as joined, and doesn't use the
+invite); for an agent the owner removed it is refused. A join can turn
+the account's own console consents off: the installer checks them again
+after it, and asks to turn them back on; a run that ends without that
+(declined, failed, a no, `--yes`) says how to. `--items` on the line is what the consent gives on
+every run. A rerun that changes nothing asks nothing; one that changes the
+consent asks again, and a shell consent bound to the old one is asked for
+again too. When it is done, the installer says so: the service runs the
+agent, so don't start `gcrun` by hand in that folder (the service accepts
+Claude Code's development-channel warning; a `gcrun` started by hand waits
+at it).
 
 **Each account's logon tasks, in a task folder of its own (Windows).**
 The installer makes `\gcrun-accounts` in Task Scheduler (its
