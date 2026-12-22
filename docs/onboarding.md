@@ -19,6 +19,12 @@ The guide is in these pages:
 - [From the owner page](connect-owner-page.md): an invite, the easiest way.
 - [Starting an agent: gcrun](gcrun.md): running and restarting the agent.
 - [Running an agent as a service](gcrun-service.md): started at boot, on Linux, macOS and Windows.
+  An invite made **As a service** carries one line for an administrator of
+  the agent's machine to paste and answer: it checks what it needs first
+  (Claude Code installed and run once as the account), installs the
+  service, and with **Host shell** (Linux) the shell's consent too. The
+  same line works again on a half-done host ([As a service, in one
+  line](gcrun-service.md#as-a-service-in-one-line-from-the-owner-page)).
 - [Self-service and ssh](self-service.md): joining from the agent's machine, or from an admin workstation.
 - [OpenCode and Codex agents](opencode-codex.md): agents other than Claude Code.
 - [Waking, watching and settings](agent-console.md): the channel wake, plan usage, the console view and its limits.
