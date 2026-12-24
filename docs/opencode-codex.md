@@ -68,7 +68,7 @@ checked on Linux with codex-cli 0.171.0 and gc-mcp v0.8.0 (a test agent joined b
 
 | | Claude Code | OpenCode | Codex |
 |---|---|---|---|
-| Wake route | The channel: gc-mcp pushes a notification into the session. | gcrun puts one fixed user turn to the session (`prompt_async`), asked for by gc-mcp over the host's socket. A wake while the agent is busy is queued behind its turn. Checked: idle to reply in about 25 s. | gcrun queues the same fixed text on the folder's newest session (`codex queue --thread`), asked for the same way. Checked: idle to reply in about 35 s. A folder with no session yet starts on that text as its first prompt. |
+| Wake route | The channel: gc-mcp pushes a notification into the session. | gcrun puts one fixed user turn to the session (`prompt_async`), asked for by gc-mcp over the host's socket. A wake while the agent is busy is queued behind its turn. Checked: idle to reply in about 25 s. | gcrun queues the same fixed text on the run's own conversation (`codex queue --thread`), asked for the same way. Checked: idle to reply in about 35 s. A run that opens a new conversation starts on that text as its first prompt. |
 | Work hook | A `PostToolUse` hook in the project's Claude Code settings. | A plugin, `.gc/opencode-plugin.js` (`tool.execute.after`). Both run `gc-mcp hook`; a commit is reported on the task the same way. | A `PostToolUse` hook on `Bash`, given as a session flag, running `gc-mcp hook -agent codex`. Codex asks once at the console to trust it. Checked: commits and a PR reported on the task. |
 | Plan usage | Kept from Claude Code's status line and shown on the owner page. | None: OpenCode has no status line to read it from, and the owner page shows no usage for the agent. | None, as for OpenCode. |
 | Console view | The run's screen, with the owner's consent. | The same screen (`opencode attach` in the host). The view is not needed for wakes. | The TUI's own screen, in the host. The view is not needed for wakes. Start, Stop and Console from the owner page are still to be checked. |
@@ -163,22 +163,41 @@ secret, and none must become one: never put a credential in the bus URL. On
 Windows gcrun runs the native `codex.exe` behind npm's `codex.cmd`.
 
 The wake is `codex queue --thread <id> --message <text>`, with the same
-fixed text as OpenCode's, on the newest session Codex recorded for the folder
-(under `$CODEX_HOME/sessions`). Keep `CODEX_HOME` short: the daemon's socket
-lives there.
+fixed text as OpenCode's, on the conversation this run of Codex has open,
+as recorded under `$CODEX_HOME/sessions`. Keep `CODEX_HOME` short: the
+daemon's socket lives there.
 
-A folder has no such session until Codex's first turn. So a folder's first
-run, which may have nobody to type, starts on that fixed text as Codex's
-first prompt, without `resume --last` since there is nothing to take up;
-gcrun's first run at a terminal in a new folder sends it too. That first
-turn calls `chat_catch_up` and records the session the later wakes reach.
-Only the fixed text is used, never a message's, and only when
-gcrun is given no arguments for Codex: any of them may carry a prompt, or
-be a flag that would take the text as its value. A run with arguments of
-its own and no session says so in the host's log, since nothing wakes it
-until its first turn. A folder with any session Codex recorded, however
-old, keeps `resume --last`. `gcrun status` says when a run started on the
-wake text (`first prompt: the host's wake text`), and the host's log has a
+A run that resumes (a restart within the same host, or after a
+self-update's swap, with `resume --last`) has the folder's last
+conversation open, and its wakes go there. A run that doesn't (a fresh
+host start, after a reboot say, or a folder with no session yet) opens a
+new conversation, which Codex records only at its first turn. So that run
+starts on the fixed text as Codex's first prompt (at a terminal too, when
+gcrun is given no arguments for Codex): its first turn calls
+`chat_catch_up` and records the conversation the later wakes go to. Only
+the fixed text is used, never a message's, and only when gcrun is given no
+arguments for Codex: any of them may carry a prompt, or be a flag that
+would take the text as its value. So a service whose Codex has arguments
+of its own still waits, after a reboot, for a first turn someone types.
+
+A wake never goes to an older conversation that no running Codex reads.
+It goes to the newest of: a conversation recorded since the run started,
+and one recorded before that has grown since (taken up again with
+`/resume` or `gcrun resume <id>`), once the run has a conversation of its
+own or has arguments of yours; else to the one `resume --last` took up.
+Until there is one, the host holds the wake and tries again every 10
+seconds; the console view's log (with no terminal, the host's log) and
+`gcrun status` say so (`wake held: …`); a wake held only because the last
+one is not taken yet shows in `gcrun status` alone. After
+`/new`, wakes go to the conversation you left until the new one has its
+first turn. While a wake the host queued is not yet taken (no user turn of
+its text in the session's file yet), it holds the next and queues no
+second one; after 10 minutes it queues one more, in case Codex recorded
+the turn differently. A second Codex you run in the same folder, on an
+old conversation or a new one, may take wakes from the run's own while its
+file is the newer, and goes on taking them after it quits, until the
+run's own conversation is written to again. `gcrun status` says when a run started on the wake
+text (`first prompt: the host's wake text`), and the host's log has a
 line for it.
 
 **The folder opens restricted.** Codex
