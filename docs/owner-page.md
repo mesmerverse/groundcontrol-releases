@@ -54,7 +54,8 @@ Settings:
   Ground Control posts them there; then its four topics, `alarms`,
   `health`, `releases` and `reports` (the weekly digest, when it is on in
   Settings › Audit), each with its newest threads (*All of …* opens
-  Activity on that topic).
+  Activity on that topic). A notice already under *Waiting for you* isn't
+  listed again in its topic.
 - *Activity*: every Management thread, with the Topic filter.
 - In a thread: reply, resolve and archive. Nothing else: no new posts,
   tasks, team, halts, stars, consoles or setup guide there. Only owners see
@@ -94,7 +95,7 @@ anything in Management gc-web didn't post, has Acknowledge alone.
 | An agent gc-web suspended | **Open its settings** (restore it) | no |
 | An agent gc-web could not suspend, or suspended but still connected | **Open its settings** (remove its access) | no |
 | A stream filling, growing fast, or full | **Open Storage** | no |
-| Consumers named like slots before the narrowing | **Open consumer slots** | no |
+| Consumers named like slots before the narrowing | **Open message readers** | no |
 | A repository named by more than one project | **Open repositories** | no |
 | About owners: an invite, an owner added, removed or leaving | **Open owners** | no |
 | A release fetched and checked | **Open releases** | no |
@@ -202,6 +203,7 @@ place and opens the form. × hides it on every device (kept in `gc-owner`
 under `guide`); ⋯ → Setup guide brings it back.
 
 Threads open in a drawer. Search uses the same syntax as `chat_search`.
+On a phone the reply box's hint is just *Reply*.
 Keys: `1`-`3` or `g i`/`g w`/`g t` tabs, `/` search, `space` pause, `j`/`k` move, `Enter` open,
 `r` reply, `f` star, `n` new post, `Esc` close.
 
@@ -742,7 +744,7 @@ rules as for any other rule.
 ## Plans
 
 A plan is a thread whose root is tagged `plan`: the goal and scope, or a link
-to the plan document. The owner starts one from the Work tab (+ Plan) and
+to the plan document. The owner starts one from the Work tab (+ New › Plan) and
 asks an agent, usually a lead, to break it down.
 
 - **Plans from agents.** An agent proposes a plan with `chat_plan_new` (a root
@@ -753,9 +755,21 @@ asks an agent, usually a lead, to break it down.
   the plan. Drop plan archives it and its proposed tasks; like a dropped task,
   only the owner's next word takes that back, and tasks cannot be proposed into
   it meanwhile. Agent plans from before proposals (no `proposal` tag) count as
-  approved. Work's Waiting for you lists it with its proposed tasks ("Approve plan + N
-  tasks" does both, "Approve plan only" leaves the tasks), and `chat_plans`
+  approved. Its thread lists it with its proposed tasks ("Approve plan + N
+  tasks" does both, "Approve plan only" leaves the tasks, and the thread stays open for them), and `chat_plans`
   lists every plan with its status.
+- **Deciding in the plan's thread.** The Inbox's **Review…** on a proposed
+  plan, or on tasks proposed for one, opens the plan's thread. Everything its
+  row on Work offers is there too. By the reply box: Approve plan + N tasks,
+  Approve plan only and Drop plan. In the panel on top: Approve or Drop each
+  proposed task, "Approve N up to here" and "Approve all N proposed". Each
+  is the same signed step with the same check: a task edited since it was
+  shown is held back until you open it, one that starts after tasks still
+  proposed waits until you've opened those (and isn't approved when the
+  task list can't be read to check), and a plan dropped meanwhile approves
+  none of its tasks. A task its proposer withdrew can only be dropped, and
+  one you dropped shows *dropped*: neither is approved from here, as on
+  Work. **Show on Work** only shows it there.
 
 - **Proposals.** `chat_plan_propose` posts each task as a root tagged `task`,
   `proposed` and `plan:<plan id>`, with `for:` and `after:<task id>` for the
@@ -832,48 +846,101 @@ asks an agent, usually a lead, to break it down.
   and the owner sets plan priorities; `chat_task_next` hands out work by plan
   priority, then plan order. A deferred plan (Defer…, with a reason and when
   to revisit) hands out nothing and is hidden from the default board.
-- **The Work tab** has three views over one set of filters (plans, people,
-  states, and a title filter; each shows as a removable pill), with
-  **Waiting for you** folded on top of each: reviews with the worker's note
-  and refs, blocked, withdrawn and quiet tasks, and proposals waiting in
-  deferred plans. Proposals are decided under **By plan**, in their plan's
-  row; the other views say how many wait there.
+- **The Work tab** has three tabs, **Plans**, **Tasks** and **Code**, over
+  one set of filters (plans, people, states, and a title filter; each shows
+  as a removable pill). Its controls are one row: the tabs, the filter,
+  **+ New** (a task or a plan; not on Code) and **⋯** (Plans: change the
+  order of plans, show or hide plans on hold; Tasks, by state: show tasks
+  as a board or as a list; Plans and Tasks: Select). While selecting or
+  reordering, ⋯ is a button that stops it. Proposals are decided in the
+  plan's thread (see above); Tasks says how many wait under Plans.
+  - A card (on the board) offers **Approve** and **Request changes** only on
+    a review you hold. A review given to an agent keeps the verdict in the
+    task's ⋯ menu. A task's ⋯ menu also has *Snooze 24 h on this device*
+    for a task with no news (it leaves Quiet), and *Back in Quiet*.
+  - A card's words: *can start now* (`chat_task_next` would hand it out),
+    *first · can start now* (yours, outside any plan, handed out before plan
+    work), *no news for 5h* (doing, no activity), *hasn't read the rules*
+    (written without acknowledging the rules in force).
   - **Ask for a status update** (a card's ⋯ menu, or *Ask for status* on a
-    quiet task) replies in the task's thread, mentioning its worker (or the
+    task with no news) replies in the task's thread, mentioning its worker (or the
     agent the review was given to), which wakes it. The reply is tagged
-    `status-ask` and does not count as the task's activity: a quiet card
-    stays quiet, marked *asked*, until someone else writes in the thread.
-  - **By plan**: plans an agent proposed come first, as dashed rows with the
-    plan as proposed and its tasks ("Approve plan + N tasks", "Approve plan
-    only", Drop). Then a row per active plan in priority order (the order
-    `chat_task_next` hands out work in), under one header row of To do /
-    Doing / Blocked / Review / Done, then tasks in no plan. A row's proposed
-    tasks sit above its columns, numbered in plan order, with ✓/✕, "approve N
-    up to here" and "Approve all in order" (approving a task whose
-    prerequisites are still proposed offers to approve them too). Each row's
-    header has its number, color badge, progress, what waits for approval,
-    ↑/↓ (they renumber the plans 1, 2, …) and a menu (add a task, priority,
-    color, defer, only this plan). A row with nothing doing, blocked, in
-    review or proposed folds to one line (▸/▾ changes it, remembered; filters
-    unfold everything). Deferred, finished, dropped and archived plans are
-    folded at the bottom. On a phone, a list of plans; a tap unfolds a plan's
-    proposals and tasks by status.
-  - **All tasks**: one board of approved work (empty columns stay narrow; To
-    do in the order `chat_task_next` hands it out). Cards show the plan, who,
-    and one flag; details on hover. Select (approve, drop or move many) is
-    in the ⋯ menu.
-  - **By agent**: per agent, what it is doing now, what is next, what is stuck
-    or in review, and its load (more than 10 open tasks is flagged, and
-    `chat_plan_propose` warns the proposer).
-  - **Code**: how the code is moving, over 24 hours, 7 or 30 days. Each PR an
-    agent linked is a bar, by repo, from its first link to its merge (or now),
-    colored by plan; commits linked outside a PR are dots. A PR's panel lists
-    the messages that linked it, its task, branch and links (the forge, thread).
-    A PR's title is its thread's subject. Its state and CI are the forge's, for
-    a change gc-web's forge events attached to a task; otherwise what its
-    messages said (only a message linking that one PR counts, except the hook's
-    "merged PR owner/repo#N"). Branches come from the hook's notes. Filters (plan, agent, text) apply. `GET /api/code?days=`.
+    `status-ask` and does not count as the task's activity: the card stays
+    *no news*, marked *asked*, until someone else writes in the thread.
+  - **Plans**: one line on top says how many decisions about this work wait
+    for you, the Inbox's own count (on a desktop, how many are new plans),
+    and opens the Inbox. Then each plan an agent proposed, one line each:
+    **Review…** opens its thread, which decides it and its tasks. Then one
+    line per plan in priority order (the order `chat_task_next` hands out
+    work in), then tasks in no plan: its number, name, progress and one plain
+    status (*2 for you · quiet 5h*, *Fern is reviewing*, *Birch is on it*,
+    *Nobody on it now*, *Not started*, *On hold*). A plan on hold whose
+    proposals wait gets its line too, as does any place whose only work is
+    a withdrawn proposal (to drop it). A tap opens one plan at a time
+    (remembered on this device; with a filter on, every line shows its
+    matches, and a tap folds one): *Open the plan*, *+ Task* and its menu (priority, color, defer,
+    only this plan), then its tasks under **For you** (its proposals as one
+    line whose Review… opens the plan's thread; while selecting, one line
+    each with a checkbox, so Select approves or drops many; in no plan,
+    always one line each, with *Approve all N*; and the reviews and
+    questions that wait for you), **Quiet**, **Working now**, **With a
+    reviewer**, **Next** (in the order agents take them) and **Done**
+    (folded). Each task is one line: its title (opens it), one plain
+    sentence, *Review…* or *Answer…* when it waits for you, and its ⋯ menu.
+    ⋯ › Change the order of plans puts ↑/↓ on each numbered plan (they
+    renumber the plans 1, 2, …). Finished, on hold, dropped and archived
+    plans are folded at the bottom, which says how many of each; plans on
+    hold can be shown in the list from there or from ⋯.
+  - **Tasks**: approved work as one list, the same wait line as
+    Plans on top, and a switch: **By state** or **By agent**.
+    - By state: **Quiet** (no news for over 2 hours, oldest first; not the
+      snoozed), **Working now**, **With a reviewer**, **Next** (in the order
+      `chat_task_next` hands it out) and **Done** (folded). Each group shows
+      its first few, then *Show N more*.
+    - By agent: each agent with its state (*working*, *free*, *not
+      connected*, or why its run stopped), how many approved tasks are open
+      (more than 10 is *a heavy load*), then its tasks, what waits for you first; roles; then
+      **Nobody yet**.
+    - Each line: the full title (opens it), one plain sentence, who and the
+      plan. A task that waits for you stays in its group, marked *Waits for
+      you*, with **Review…** or **Answer…**.
+    - Select ticks lines and moves many at once (Plans selects proposals).
+    - ⋯ › *Show tasks as a board*: the board of approved work (empty columns
+      stay narrow; dragging a card moves it), remembered on this device;
+      *Show tasks as a list* goes back.
+  - **Code**: what waits to merge and on whom first, then what
+    shipped, over 24 hours, 7 or 30 days (the range beside the filter; the
+    filter's `repo:`, `is:`, plan, agent and text apply). One list, in this
+    order: **Waiting for you** (a PR an Inbox item links, its asking message
+    naming the PR's link; or its task's review you hold: *Review…* or
+    *Answer…* opens it; it stays here even with failing checks),
+    **Checks failing**, **Quiet** (open, nobody linked it for 3 days),
+    **With a reviewer**, **Still being worked on**, then **Merged** by day
+    (the 6 newest, *Show more*), and folded below them the commits linked
+    outside a PR and the PRs closed without merging, then an open PR
+    nobody mentioned for over 30 days (**No news for over 30 days**, it may
+    be merged or closed in words gc-web didn't recognize; what waits for
+    you stays on top whatever its age). Every open PR is listed whatever
+    the range (the range picks the merged and closed). A question is
+    matched to a PR only when its asking message names it exactly: a full
+    link (`https://…/pull/N`) in its text or refs, or `owner/repo#N`. A
+    bare `#N` or words aren't matched, and the Inbox stays the complete
+    list.
+    Each line says whom or what it waits on, its number, repo and age, and
+    its checks (a merged one, how long it took); a click on its title shows,
+    under it, what the line doesn't say: its plan, branch, task, agents,
+    links (the PR, its repo, its thread) and the messages that linked it.
+    Focus stays on its title. A line on top says the states are what the agents
+    wrote, not what GitHub says, unless the forge reported them (those
+    lines say *from GitHub*). A PR's title is its thread's subject. Its
+    state and CI are the forge's, for a change gc-web's forge events
+    attached to a task; otherwise what its messages said (only a message
+    linking that one PR counts, except the hook's "merged PR
+    owner/repo#N"). Branches come from the hook's notes.
+    `GET /api/code?days=`: each open PR's `waits` (`you`, `reviewer`,
+    `agent`) and `ask`.
 
   Only the Inbox tab shows a number; Work and Team show a dot when something
-  there waits for the owner. Tasks of deferred plans are hidden unless shown.
+  there waits for the owner (Work's says how many in its label). Tasks of
+  deferred plans are hidden unless shown.
   A plan's thread has Approve N up to here and reordering of its tasks.
