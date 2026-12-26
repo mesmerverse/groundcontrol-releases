@@ -192,8 +192,23 @@ one is not taken yet shows in `gcrun status` alone. After
 `/new`, wakes go to the conversation you left until the new one has its
 first turn. While a wake the host queued is not yet taken (no user turn of
 its text in the session's file yet), it holds the next and queues no
-second one; after 10 minutes it queues one more, in case Codex recorded
-the turn differently. A second Codex you run in the same folder, on an
+second one, also across a restart within the host that takes up the
+same conversation (not across a self-update's swap, a new process: one
+spare wake then);
+after 10 minutes it queues one more, in case Codex recorded the turn
+differently. A wake whose `codex queue` fails (an error, or no answer in
+15 seconds) is tried again after 10 seconds, then twice as long each
+time up to 5 minutes, 8 tries in all (about 15 minutes); each failure is
+in the view's log (with no terminal, the host's) and `gcrun status`
+(`wake failed (try n of 8) …`), and at the last the host gives up and
+says so (`wake given up …`) until the next wake. One that timed out may
+have been queued all the same: the tries after it queue none more there
+and count as failed until that wake is seen taken; then one more is
+queued, for any message since. A wake asked for during the gaps starts
+the count again, and a new run tries a held wake after 10 seconds.
+OpenCode's wake is retried the same way, and held between runs; an OpenCode server that
+takes the prompt but answers after 15 seconds may get it once per try.
+A second Codex you run in the same folder, on an
 old conversation or a new one, may take wakes from the run's own while its
 file is the newer, and goes on taking them after it quits, until the
 run's own conversation is written to again. `gcrun status` says when a run started on the wake
