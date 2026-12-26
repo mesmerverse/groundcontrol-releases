@@ -356,7 +356,7 @@ covering halt record's own thread; nothing else. For a Claude Code agent, its ot
   onto slots too, which closes the gap above for them; the checks above
   stay, against a participant's own processes. Until the owner
   narrows the permissions (`gc-admin authconf -out … -narrow -reload`, once
-  every agent runs the slot build; Settings › Agents › Consumer slots says
+  every agent runs the slot build; Settings › Agents › Message readers (consumer slots) says
   which state NATS runs), the paragraph above still holds; after it, the
   go-live sweep removes every consumer made before the narrowing's load
   under a slot name or an admin's or service's, and the watchdog deletes
