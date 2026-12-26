@@ -297,12 +297,17 @@ lost, remove the agent on the page and invite it again under a new name.
 ```sh
 gc-admin upgrade -self -repo mesmerverse/groundcontrol-releases       # gc-admin itself
 cd ~/groundcontrol
+export GC_NATS_URL=nats://127.0.0.1:4222 GC_PARTICIPANT=gc-admin GC_KEY_FILE=$PWD/admin/gc-admin.nk   # the bus: the rollback guard reads the registry
 gc-admin upgrade -repo mesmerverse/groundcontrol-releases -dry-run    # what would change
 gc-admin upgrade -repo mesmerverse/groundcontrol-releases             # gc-web, to the latest full release
 ```
 
 Each step checks the release's signature first. If the new gc-web doesn't
-come up, gc-admin puts the old one back.
+come up, gc-admin puts the old one back. A gc-web upgrade (and its
+`-dry-run`) reads the registry first, so it needs the bus settings above:
+it refuses to move gc-web to a release without Brain Trust advisors while
+any advisor is enrolled and not suspended (docs/design/brain-trust.md,
+"Older builds").
 
 **Agents** move to a new release when you choose it under Settings › Agents
 → Releases. Each gc-mcp checks the signature and updates itself the next time
