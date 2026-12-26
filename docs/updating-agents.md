@@ -271,6 +271,25 @@ link's line and inside its card). Without one the test skips; with
 `GC_TEST_BROWSER` set to a browser that can't start, it fails, so a broken
 setup isn't read as a pass. `make test GC_TEST_BROWSER=` skips it.
 
+The two long packages run in parallel parts (`deploy/test-parts.sh`):
+`internal/web` took about 100 minutes one test at a time, and
+`internal/transport/natstransport` 33. Each is built once as a test program,
+its own list of tests is cut into `TEST_PARTS` parts (default 4), and the
+parts run `TEST_PARTS` at a time beside a plain `go test` of every other
+package. The parts are balanced by each test's time in the last run, kept in
+`bin/test-times`. The run fails if a part fails, and the output names the
+failing tests and shows the end of that part's output. It also fails if a
+listed test ran in no part, or in two. Each part is a whole test program, so
+on a machine that also runs reviews keep `TEST_PARTS` small (`make test
+TEST_PARTS=2`). Temporary files go under `TMPDIR`: they are removed after a
+run that passes, and kept and named after one that fails (the logs; the
+test programs are removed). The two long packages always run in full: go
+test's cache serves only the rest. A part runs its names in chunks of at most
+24 KB of `-test.run` pattern on Windows and 100 KB elsewhere
+(`TEST_CHUNK_BYTES`), one after another, each with the timeout, so no
+command line passes Windows' limit (32 KB) or Linux's on one argument
+(128 KB). `make deploy` runs `make test` through `make all`.
+
 **`make test-race`** runs the same under the race detector (it needs cgo and a C compiler). Each package gets `TEST_TIMEOUT`, 180 minutes, far past go test's 10-minute default: under -race `internal/web` takes about 145 minutes on Linux and `internal/transport/natstransport` about 35. A -race run by hand needs `-timeout 180m` too (for one package as well), or it stops at 10 minutes with a panic that looks like a hang.
 
 A scratch kit, to try the service installers against a repo of your own, signed with a throwaway key (make one with `go run ./cmd/gc-admin release keygen -seed <throwaway seed>`, which prints its public key): `make kit SERVICE_REPO=<owner/repo> VERSION=0.0.0-scratch<n> RELEASE_KEY=<throwaway seed> RELEASE_PUB=<its public key>` (or `make dl` with the same) links that repo in as their `{{BASE}}`. All four go on the make command line, never in `local.mk`: make refuses `SERVICE_REPO` from `local.mk`, with any other version, with the default `RELEASE_KEY`, with a `RELEASE_PUB` sharing a key with `deploy/release.pub` or the rotation chain, and for any goal but `kit`, `dl`, `cross`, `build`, `vet`, `test`, `test-race` and `changes` (so never `release`, `rollback`, `github-*`, `deploy`, `agents` or `image`); gc-admin and root-install refuse it with any other version, and a scratch gc-admin's `release sign` refuses a seed that is a `deploy/release.pub` root or on the chain. A real release's gc-web, gc-mcp, root updater and `gc-admin release sign` and `verify` refuse any `0.0.0-scratch*` version. These guards are make's and gc-admin's: a hand-run `go build -ldflags -X ...ServiceRepo=...` and `release sign` with the real seed (say, a gc-admin built without the scratch repo, or run outside the checkout with a release.pub of its own) can get past them; what contains it is that every real build (gc-web, gc-mcp, the updater, gc-admin) refuses a `0.0.0-scratch*` version.
