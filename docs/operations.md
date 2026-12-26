@@ -87,6 +87,7 @@ brings them signs every session out once.
 directory (or with `-dir`):
 
 ```sh
+export GC_NATS_URL=nats://127.0.0.1:4222 GC_PARTICIPANT=gc-admin GC_KEY_FILE=$PWD/admin/gc-admin.nk   # the bus: the rollback guard reads the registry
 gc-admin upgrade -repo <owner/releases-repo> -dry-run   # what would change
 gc-admin upgrade -repo <owner/releases-repo>            # the latest full release
 gc-admin upgrade -repo <owner/releases-repo> -version vX.Y.Z
@@ -577,6 +578,48 @@ stopped until a newer release signed under an unrevoked key is out, or an
 administrator reinstalls. Revoking a root takes every agent under it down
 until each machine's installer is rerun with a new root. It can't be
 undone.
+
+## Brain Trust's streams
+
+gc-web (at its start, each minute until they are made) and gc-admin
+(`init`, setup) make Brain Trust's two shared streams. Each advisor's
+private stream is made when the advisor is enrolled. None has an age limit:
+ideas are kept until an owner erases them.
+
+| Stream | Bytes | Messages | Per thread |
+|---|---|---|---|
+| `GC_BT_OWN` | 16 MiB | 2,400 | none |
+| `GC_BT` | 64 MiB | 14,000 | 600 |
+| each `GC_BT_<ADVISOR ULID>` | 8 MiB | 1,800 | 300 |
+
+- **NATS reserves the bytes** in `max_file_store`: 80 MiB for the two
+  shared streams, and 8 MiB for each advisor. When it has no room, gc-web
+  logs it each minute and Management runs as usual.
+- **A full thread refuses new posts** and keeps its old ones. gc-web
+  alarms once per stream, listing the full threads; Settings › Storage
+  doesn't list them yet.
+- **A stream can be full by its message count** as well as its bytes; the
+  alarm says both. Settings › Storage works out fullness from the bytes
+  only for now, so a stream full by its count can show there as nearly
+  empty: go by the alarm. `gc-admin stream-limit <stream> <size>` raises
+  the message limit in the same proportion as the bytes.
+- **gc-web deletes** later copies of a record, posts made outside an open
+  session, and anything else that can't count (re-encoded, unverified or
+  refused records). It suspends an advisor over a stored-record cap, an
+  advisor storing junk in its own private stream, and the maker of a push
+  consumer on these streams. Junk on the shared table suspends no one:
+  gc-web alarms on its volume, the fill backstop names no one there, and
+  closing the session is the remedy (docs/design/brain-trust.md, "Sizes
+  and limits").
+- **A delete that keeps failing** (30 passes in a row) alarms, and again
+  every half hour while it lasts: check gc-web's NATS permissions on these
+  streams.
+- **Back them up by name** with the other streams: `GC_BT_OWN`, `GC_BT`
+  and each `GC_BT_<ULID>` (`nats stream ls` lists them).
+- **Only gc-web and the admins may delete, purge or update them.** Every
+  other GC-account user (a service such as a monitor) gets a deny on each
+  one by name. It takes effect at the next auth.conf render: after a deploy of
+  this change, run `gc-admin authconf -out <auth.conf> -reload` once.
 
 ## The audit
 
