@@ -289,7 +289,14 @@ GC_BUS_HOST=bus-host           # ssh alias of the host running nats + gc-admin
 GC_ADMIN_DIR=/srv/groundcontrol  # there: bin/gc-admin, secrets/gc-admin.nk, nats/config/
 GC_NATS_URL=wss://nats.example.com
 GC_BIN_DIR=~/src/groundcontrol/bin   # `make cross` output
+GC_WEB_URL=https://gc.example.com    # the owner page
+GC_OWNER=ada                          # the first owner's name, as gc-web's GC_OWNER
 ```
+
+Once a Brain Trust advisor is enrolled, gc-admin checks `GC_OWNER` against
+the running gc-web (at `GC_PAGE_URL`, by default `GC_WEB_URL`) before it
+renders auth.conf, and `gc-enroll` does that check before it writes
+anything.
 
 ## Console limits
 
