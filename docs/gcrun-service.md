@@ -678,6 +678,41 @@ it say once in `general` that it is free, and wait. A plain `claude`
 session at a terminal (not started by gcrun) still tells the person there
 what is waiting and stops.
 
+**When gc-mcp doesn't connect.** An agent's program can run while its
+gc-mcp, its Ground Control connection, does not: Codex and Claude Code
+start an MCP server once, and a session whose gc-mcp failed or was too
+slow to start (a machine out of memory, say) runs on without it. Wakes
+go through gc-mcp, so such an agent can't be reached. Every gc-mcp of a
+session gcrun runs connects to its host, so the host notices: a run with
+no gc-mcp connected for 5 minutes in one stretch is shown in `gcrun
+status` ("gc-mcp … not connected since …"), and a service's note tells
+the owner page, whose Team tab shows "no Ground Control connection"
+instead of a healthy agent. A service's host then restarts the run (the
+conversation goes on, as at an owner's Restart) at an idle moment: at its
+prompt (never on a dialog or a failed sign-in), its screen quiet for 2 minutes and showing no turn at work, no tool call in
+those 2 minutes, nobody typing or attached, no wake running, and never an
+agent stopped, marked down or halted (a halt file it can't read counts as
+halted), nor without root's restart item.
+At most 3 tries, the second at least 10 minutes after the first and the
+third 30 minutes after that, and never more than 3 in any 24 hours, even
+when gc-mcp comes up for a while between them; then it tries no more and
+says so. A gc-mcp that stays connected for 10 minutes clears the tries
+(not the 24-hour count). They are kept in
+`~/.gc/run/<agent>/mcp-repair.json`, written before each restart, so a new
+host (an update, a reboot) carries on from them; a record that can't be
+read stops the restarts (the file is left as it is). Just before the
+stop, the host looks once more: someone attached, a turn begun or gc-mcp
+connected meanwhile drops that restart. A host restarts only once a
+gc-mcp has connected for the agent at least once; before that it only
+reports. OpenCode's host only reports (its turns can't be told from its
+idle moments). After a restart, the host wakes the agent once its gc-mcp
+connects (Codex; Claude Code's gc-mcp sends its own session-start event),
+so it reads what came meanwhile. The owners get one notice in Management
+once the agent has been missing for an hour, whatever the host does about
+it (no restart consent, never idle), or when the host gives up; it closes
+once gc-mcp has been back for 30 minutes. Codex is given 120 seconds to start gc-mcp
+(`startup_timeout_sec`; its default is 30).
+
 A service-run Claude Code takes its MCP servers from **the host's own
 file only**. The host writes `~/.gc/run/<agent>/mcp.json` afresh at every
 start of Claude Code, and runs Claude Code with `--mcp-config` on it and
