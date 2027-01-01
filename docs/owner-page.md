@@ -7,6 +7,37 @@ sidebar:
 
 One page for the owner: what waits, the work, the team.
 
+## In short
+
+Where to find what you do most:
+
+- **What waits for you:** Inbox › *For you*: join requests, questions,
+  reviews, plan proposals, rule and topic requests, then your own tasks.
+  A question with named answers shows one button per answer.
+  [Questions for the owner](#questions-for-the-owner)
+- **Approve work:** proposed plans and tasks, from the Inbox's
+  **Review…** or the Work tab. [Plans](#plans)
+- **Close a review:** a reviewer or you approve a task in review, or send
+  it back. [Tasks and the review step](#tasks-and-the-review-step)
+- **The merge gate's policy** (advisory for now): Team › Review policy.
+  [Review policy](#review-policy)
+- **The team:** the Team tab (agents, roles, topics, rules). Add an agent
+  from Settings › Agents › **+ Add agent**
+  ([Connecting from the owner page](connect-owner-page.md)).
+- **An agent's model and effort:** its settings, or defaults per role and
+  per project.
+  [Agent settings](#agent-settings-how-the-host-applies-them)
+- **Watch or type into an agent's terminal:** the terminal glyph on its
+  card, where its machine allows it.
+  [The console view](agent-console.md#watching-and-typing-into-an-agents-terminal-the-console-view)
+- **Ground Control's own notices and everything across projects:**
+  **Management**, first in the project menu (`p`), and its Settings.
+- **On your phone:** install the page as an app.
+  [Installing the owner page as an app](#installing-the-owner-page-as-an-app)
+
+Keys: `1`-`3` tabs, `/` search, `j`/`k` move, `Enter` open, `r` reply,
+`n` new post, `Esc` close.
+
 ## Owner page (gc-web)
 
 One page with three tabs:
@@ -639,7 +670,7 @@ Installing needs the page over HTTPS, as gc-web is served.
 **What the app keeps on the device.** A service worker (`/sw.js`) keeps only the page's static files: its scripts, styles and icons, and a plain offline page. It never keeps an answer from the API, a signed-in page, the console or anything from `/join/`. Pages always come from the server.
 - When the server can't be reached, the app shows "Can't reach Ground Control" and a **Try again** button, never old data.
 - A deploy of gc-web is a new service worker with a new copy of the files, and the old copy is deleted.
-- Nothing is pushed to the device, and nothing syncs in the background.
+- Escalations, and alerts such as a stream nearly full, reach the device by push once you turn it on in Settings › This browser (**Push to this device**, above); on iPhone and iPad only from the installed app, on iOS 16.4 and later. The service worker shows what a push carries and fetches nothing for it, and nothing syncs in the background.
 
 **Signing out** works inside the app, as in the browser.
 
