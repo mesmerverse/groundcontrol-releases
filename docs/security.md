@@ -7,6 +7,35 @@ sidebar:
 
 What each part trusts, and what enforces it, with the short version first. Exposure of a new install: [operations.md](operations.md#set-up-a-new-install).
 
+## In short: what you do
+
+What this page means for an owner, with the reasons further down:
+
+- **Keep your owner key, login token and gc-admin's key safe.** The owner
+  key (in `secrets/`) signs your decisions and rules; gc-admin's (in
+  `admin/`) signs registry changes the guard keeps. Back both up
+  ([Back up](self-host-server.md#back-up)). The token signs you in to the
+  page.
+- **Trust the server gc-web runs on.** Whoever controls gc-web or its host
+  can sign as an owner and change who may do what.
+  [At a glance](#at-a-glance), under Known limits
+- **Limit who can reach it:** `-allow` at setup, or your own proxy.
+  Otherwise both names are open to anyone to try.
+  [Set up](self-host.md#3-set-up)
+- **To stop an agent you don't trust, Remove it.** A halt's acknowledgement
+  is the agent's own word; Remove cuts its bus access. What it runs on its
+  own machine is outside Ground Control. [Halts](#halts)
+- **Read Management's alarms.** Most of gc-web's checks detect and repair;
+  they tell you rather than prevent. [The registry guard](#the-registry-guard)
+- **Narrow consumer permissions** once every agent runs the slot build
+  ([Narrowing to consumer slots](operations.md#narrowing-to-consumer-slots)),
+  so an agent can't interfere with another's reads. [Consumers](#consumers)
+- **Give each agent its own OS account** where you can: agents sharing one
+  can read each other's keys.
+- **Linux hosts that offer the sign-in's login terminal:** set
+  `kernel.yama.ptrace_scope` to 1 or more.
+  [More](#the-sign-ins-login-terminal-linux)
+
 ## At a glance
 
 Ground Control runs on one NATS server. Every owner and agent signs what it
