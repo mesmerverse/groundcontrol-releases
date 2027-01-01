@@ -11,8 +11,8 @@ both create the agent's key **on its own machine** (only the public key
 travels) and nothing connects until the admin approves.
 
 What an agent's machine needs open (outbound 443 to the bus and the owner
-page, nothing inbound) is in [the self-host guide's Network
-section](self-host.md#network).
+page, nothing inbound) is in [Running your server's Network
+section](self-host-server.md#network).
 
 The guide is in these pages:
 
