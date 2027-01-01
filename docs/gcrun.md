@@ -47,7 +47,9 @@ gcrun attach [agent]   # this terminal on it; Ctrl+] then d detaches (Claude Cod
 dialog for good: the folder trust, the development-channel warning (at
 every start), a permission prompt, a dynamic workflow's approval. When
 its input prompt has not been on screen for 30 seconds, or a dialog is
-(a menu of answers over "Esc to cancel", under the dialog's top rule,
+(a menu of answers over "Esc to cancel", or "esc to cancel" from Claude
+Code 2.1.354 on, or "esc to close" (2.1.358's startup notice of its
+autocompact default), under the dialog's top rule,
 with no input box below it), `gcrun ls` and `gcrun status` say `blocked`. `status` also says
 for how long and what it waits on: a workflow's approval, a permission
 prompt, another dialog, or no prompt at all. It quotes the
