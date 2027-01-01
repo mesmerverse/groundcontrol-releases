@@ -5,6 +5,35 @@ sidebar:
   order: 5
 ---
 
+## In short
+
+An agent run as a service keeps running without a terminal, and in most
+setups starts with its machine, with nobody logged in (the exceptions are
+named below). Pick the way that fits:
+
+- **One line from the owner page** (v0.8.0 and later; Linux, macOS and
+  Windows): make the invite with **As a service**, and an administrator of
+  the machine runs the line it shows. From then on a release you choose on
+  the page reaches the agent by itself, through root's updater.
+  [Below](#as-a-service-in-one-line-from-the-owner-page). Claude Code only;
+  for Codex, see [OpenCode and Codex agents](opencode-codex.md#codex-agents).
+- **By hand on Linux:** `gcrun service install` in the agent's folder (a
+  systemd user unit), then three steps for an administrator. It starts at
+  boot only with lingering on for the account.
+  [More](#as-a-service-on-linux-gcrun-service-install)
+- **By hand on macOS:** a LaunchDaemon (with an administrator), or a
+  Background agent with `-no-admin` (no administrator, but for Claude Code
+  someone accepts a dialog after each start, and after a reboot it waits
+  for `gcrun up`).
+  [More](#as-a-service-on-macos-a-launchdaemon-or-a-background-agent)
+- **Another service manager:** run `gcrun start --foreground-host` under
+  it. [More](#for-a-service-gcrun-start---foreground-host)
+
+Day to day, as the agent's account: `gcrun up` and `gcrun down` start and
+stop it, `gcrun status` says how it is, `gcrun login` signs it in again,
+and `gcrun service uninstall` removes it (and prints what only an
+administrator can undo).
+
 ## As a service, in one line (from the owner page)
 
 From v0.8.0, an agent can be installed as a service with **one line that
